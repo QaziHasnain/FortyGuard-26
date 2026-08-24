@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HEAT GUARDIAN // Thermal Agent Unit-7</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="hud">
+    <div class="brand">
+      <div class="brand-mark"><span>HG</span></div>
+      <div>
+        <h1>Heat Guardian</h1>
+        <div class="tagline">AGENT UNIT-7 // FORTYGUARD THERMAL NET</div>
+      </div>
+    </div>
+
+    <div class="status-pill">
+      <span class="dot"></span>SCANNING — PHOENIX, AZ
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-view="dash">Dashboard</div>
+    <div class="tab" data-view="chat">Comms</div>
+    <div class="tab" data-view="map">Thermal Map</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="dash">
+
+    <div class="gauge-row">
+
+      <div class="gauge-card hud">
+
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 120 120">
+
+            <defs>
+              <linearGradient
+                id="thermalGrad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+              >
+                <stop offset="0%" stop-color="#5B2A9E"/>
+                <stop offset="35%" stop-color="#C4189B"/>
+                <stop offset="70%" stop-color="#F2760A"/>
+                <stop offset="100%" stop-color="#FCD24C"/>
+              </linearGradient>
+            </defs>
+
+            <circle
+              class="gauge-track"
+              cx="60"
+              cy="60"
+              r="50"
+            />
+
+            <circle
+              class="gauge-fill"
+              id="gaugeFill"
+              cx="60"
+              cy="60"
+              r="50"
+            />
+
+          </svg>
+
+          <div class="gauge-center">
+            <div class="val" id="gaugeVal">0°</div>
+            <div class="unit">SURFACE TEMP</div>
+          </div>
+        </div>
+
+        <div class="gauge-info">
+          <div class="g-title">
+            Zone 7 — Concrete Valley
+          </div>
+
+          <div class="g-desc">
+            Live reading from FortyGuard heatmap endpoint at 2m human height.
+          </div>
+
+          <span class="g-tag">
+            ▲ ABOVE 41°C THRESHOLD
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="stat-row">
+
+      <div class="stat hud hot">
+        <div class="num">49°C</div>
+        <div class="lbl">
+          PEAK SURFACE TEMP · ZONE 7
+        </div>
+      </div>
+
+      <div class="stat hud">
+        <div class="num">12</div>
+        <div class="lbl">
+          WORKERS ON ACTIVE ROUTES
+        </div>
+      </div>
+
+      <div class="stat hud cool">
+        <div class="num">−10°C</div>
+        <div class="lbl">
+          REROUTE COOLING GAIN
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card hud scan-container" id="logScanBox">
+
+      <div class="card-title">
+        <span>Agent Activity Log</span>
+
+        <button
+          class="sweep-btn"
+          id="sweepBtn"
+          onclick="runSweep()"
+        >
+          ▶ Run Thermal Sweep
+        </button>
+      </div>
+
+      <div class="eyebrow">
+        No human input required past this point
+      </div>
+
+      <div class="log" id="logBox">
+        <div class="log-empty">
+          STANDBY. Trigger a sweep to watch the agent scan,
+          detect, and act autonomously.
+        </div>
+      </div>
+
+      <div class="scan-line"></div>
+
+    </div>
+
+  </div>
+
+
+  <!-- COMMUNICATIONS -->
+  <div class="view" id="chat">
+
+    <div class="card hud">
+
+      <div class="card-title">
+        <span>Worker Comms Feed</span>
+      </div>
+
+      <div class="chat-window" id="chatWindow">
+
+        <div class="msg worker">
+          <div class="msg-tag">
+            Worker · earlier today
+          </div>
+
+          Is it safe to keep working on Route 4 this afternoon?
+        </div>
+
+        <div class="msg agent">
+
+          <div class="msg-tag">
+            Heat Guardian
+          </div>
+
+          Route 4 is currently within safe limits
+          (heat index 34°C). I'll notify you if conditions change
+          — you won't need to ask again.
+
+        </div>
+
+      </div>
+
+      <button
+        class="push-btn"
+        id="pushBtn"
+        onclick="pushMessage()"
+      >
+        ▶ Trigger Proactive Push
+      </button>
+
+    </div>
+
+    <p class="pitch-line">
+      Judges dekhein:
+      <b>
+        agent yahan khud pehle message bhejta hai
+      </b>,
+      worker ke poochne se pehle — reactive Q&A nahi,
+      proactive monitoring hai.
+    </p>
+
+  </div>
+
+
+  <!-- THERMAL MAP -->
+  <div class="view" id="map">
+
+    <div class="card hud">
+
+      <div class="card-title">
+        <span>Route Comparison — Zone 7, Phoenix</span>
+      </div>
+
+      <div class="map-toggle">
+
+        <button
+          class="active orig"
+          id="btnOrig"
+          onclick="showRoute('orig')"
+        >
+          Original Route
+        </button>
+
+        <button
+          id="btnReroute"
+          onclick="showRoute('reroute')"
+        >
+          Agent's Shaded Reroute
+        </button>
+
+      </div>
+
+
+      <svg
+        class="mapviz"
+        viewBox="0 0 600 300"
+        id="mapSvg"
+      >
+
+        <defs>
+
+          <radialGradient
+            id="heatGrad"
+            cx="50%"
+            cy="50%"
+            r="50%"
+          >
+            <stop
+              offset="0%"
+              stop-color="#FCD24C"
+              stop-opacity="0.45"
+            />
+
+            <stop
+              offset="35%"
+              stop-color="#F2760A"
+              stop-opacity="0.3"
+            />
+
+            <stop
+              offset="70%"
+              stop-color="#C4189B"
+              stop-opacity="0.14"
+            />
+
+            <stop
+              offset="100%"
+              stop-color="#5B2A9E"
+              stop-opacity="0"
+            />
+          </radialGradient>
+
+        </defs>
+
+
+        <!-- GRID -->
+        <g stroke="#1B2130" stroke-width="1">
+
+          <line x1="0" y1="60" x2="600" y2="60"/>
+          <line x1="0" y1="130" x2="600" y2="130"/>
+          <line x1="0" y1="200" x2="600" y2="200"/>
+          <line x1="0" y1="260" x2="600" y2="260"/>
+
+          <line x1="100" y1="0" x2="100" y2="300"/>
+          <line x1="220" y1="0" x2="220" y2="300"/>
+          <line x1="340" y1="0" x2="340" y2="300"/>
+          <line x1="460" y1="0" x2="460" y2="300"/>
+
+        </g>
+
+
+        <!-- HEAT ZONE -->
+        <circle
+          class="marker-pulse"
+          cx="280"
+          cy="160"
+          r="8"
+          fill="#F2760A"
+          opacity="0.2"
+        />
+
+        <circle
+          cx="280"
+          cy="160"
+          r="70"
+          fill="url(#heatGrad)"
+        />
+
+        <circle
+          class="marker"
+          cx="280"
+          cy="160"
+          r="8"
+          fill="#FCD24C"
+          onclick="showMapInfo('heat')"
+        />
+
+        <text
+          x="280"
+          y="145"
+          text-anchor="middle"
+          fill="#FCD24C"
+          class="route-label"
+          font-weight="600"
+        >
+          ZONE 7 · 49°C
+        </text>
+
+
+        <!-- SHADED PATH -->
+        <circle
+          class="marker"
+          cx="440"
+          cy="95"
+          r="8"
+          fill="#35DCC4"
+          onclick="showMapInfo('shade')"
+        />
+
+        <text
+          x="440"
+          y="80"
+          text-anchor="middle"
+          fill="#35DCC4"
+          class="route-label"
+          font-weight="600"
+        >
+          SHADED PATH
+        </text>
+
+
+        <!-- ORIGINAL ROUTE -->
+        <g id="routeOrig">
+
+          <path
+            d="M 40 250 Q 160 220 280 160 T 560 60"
+            fill="none"
+            stroke="#F2760A"
+            stroke-width="4"
+            stroke-dasharray="10 8"
+          />
+
+          <line
+            x1="140"
+            y1="245"
+            x2="170"
+            y2="205"
+            stroke="#F2760A"
+            stroke-width="4"
+          />
+
+          <line
+            x1="170"
+            y1="245"
+            x2="140"
+            y2="205"
+            stroke="#F2760A"
+            stroke-width="4"
+          />
+
+        </g>
+
+
+        <!-- REROUTED PATH -->
+        <g
+          id="routeReroute"
+          style="display:none"
+        >
+
+          <path
+            d="M 40 250 Q 90 100 220 90 Q 350 80 460 100 Q 520 115 560 60"
+            fill="none"
+            stroke="#35DCC4"
+            stroke-width="4"
+          />
+
+        </g>
+
+
+        <!-- START -->
+        <circle
+          class="marker"
+          cx="40"
+          cy="250"
+          r="7"
+          fill="#6C7690"
+          onclick="showMapInfo('start')"
+        />
+
+        <text
+          x="40"
+          y="272"
+          text-anchor="middle"
+          fill="#6C7690"
+          class="route-label"
+        >
+          START
+        </text>
+
+
+        <!-- SITE -->
+        <circle
+          class="marker"
+          cx="560"
+          cy="60"
+          r="7"
+          fill="#6C7690"
+          onclick="showMapInfo('site')"
+        />
+
+        <text
+          x="560"
+          y="42"
+          text-anchor="middle"
+          fill="#6C7690"
+          class="route-label"
+        >
+          SITE B
+        </text>
+
+      </svg>
+
+
+      <div
+        class="map-popup"
+        id="mapPopup"
+      ></div>
+
+    </div>
+
+
+    <p
+      class="pitch-line"
+      id="mapPitch"
+    >
+      Dashed orange route
+      <b>
+        crosses directly through the 49°C heat pocket
+      </b>
+      — flagged unsafe by the agent.
+    </p>
+
+  </div>
+
+</div>
+
+<!-- Separate JavaScript file -->
+<script src="script.js"></script>
+
+</body>
+</html>
